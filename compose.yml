@@ -1,0 +1,51 @@
+
+services:
+
+  frontend:
+
+    build:
+
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5371:80"
+
+  backend:
+
+    build:
+
+      context: ./backend
+
+      dockerfile: Dockerfile
+
+    ports:
+
+      - "3000:3000"
+
+    env_file:
+      - ./.env
+      
+    environment:
+   
+      MONGO_URI: mongodb://mongo:27017/geoassist
+  
+    depends_on:
+   
+      mongo:
+        condition: service_healthy
+
+  mongo:
+  
+    image: mongo:8
+  
+    volumes:
+      - mongo_data:/data/db
+    
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo_data:
