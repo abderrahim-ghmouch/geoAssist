@@ -21,6 +21,7 @@ function LoginPage() {
        <LoginForm/>
         </div>
 
+        
         <footer className="login-footer">
           <p>
             GEOASSIST <span>·</span> Field operations management
