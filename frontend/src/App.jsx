@@ -1,5 +1,6 @@
 import {BrowserRouter,Routes,Route,Navigate} from "react-router-dom"
 
+import { AuthProvider } from "./context/authContext"
 import LoginPage from "./pages/Loginpage"
 
 import './App.css'
@@ -7,8 +8,10 @@ import './App.css'
 function App(){
 
   return (  
+      <AuthProvider>
     <BrowserRouter>
     
+
       <Routes>
 
       <Route path="/" element={<Navigate to="/login" replace />} />
@@ -17,6 +20,7 @@ function App(){
       
       </Routes>
     </BrowserRouter>
+      </AuthProvider>
   )
 }
 
