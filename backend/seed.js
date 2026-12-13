@@ -15,6 +15,7 @@ import Site from "./models/siteModel.js"
 import Intervention from "./models/interventionModel.js"
 
 // seed user
+
 const users = [{
         firstName: "islam",
         lastName: "machachev",
