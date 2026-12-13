@@ -8,17 +8,17 @@ import AppError from '../utils/AppError.js';
 
 import {
     findByemail
-} from "../repository/userRepository";
-import User from '../models/UserModel';
+} from "../repository/userRepository.js";
 
 
-export const login = async function (req,res) {
+export const login = async function (req, res, next) {
 
-    const {email, password }=req.body
+    const { email, password } = req.body
 
 
     try {
 
+        if (!email || !password) throw new AppError('Email and password are required', 400)
         const user = await findByemail(email)
 
         if (!user) {
@@ -27,7 +27,7 @@ export const login = async function (req,res) {
             
         }
 
-        const isMatch = await bcrypt.compare(user.password, password)
+        const isMatch = await bcrypt.compare(password, user.password)
 
         if (!isMatch) {
             
@@ -41,10 +41,10 @@ export const login = async function (req,res) {
 
                 Role: user.role,
 
-            }, procces.env.JWT_SECRET,
+            }, process.env.JWT_SECRET,
 
             {
-                expiresIn: procees.env.JWT_EXPIRED_AT
+                expiresIn: process.env.JWT_EXPIRES_IN
             }
         )
 
@@ -65,8 +65,12 @@ export const login = async function (req,res) {
 
         catch (error) {
 
-        next(error,error.message)
+        if (error.statusCode) {
+
+            return res.status(error.statusCode).json({ message: error.message })
+        }
+
+        next(error)
         }
  
 }
-

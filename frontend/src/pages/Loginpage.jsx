@@ -2,7 +2,20 @@ import "../App.css"
 
 import { LoginForm } from "../components/loginForm"
 
+import { Navigate } from "react-router-dom"
+
+import { useAuth } from "../context/authContext"
+
+import { HOME_BY_ROLE } from "../components/ProtectedRoute"
+
 function LoginPage() {
+  const { isAuthenticated, user } = useAuth()
+
+  // Already signed in: go straight to the role workspace
+  if (isAuthenticated && HOME_BY_ROLE[user.role]) {
+    return <Navigate to={HOME_BY_ROLE[user.role]} replace />
+  }
+
   return (
     <main className="login-page">
       <section className="login-container">
