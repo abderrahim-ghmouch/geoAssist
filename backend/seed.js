@@ -1,6 +1,9 @@
 import dotenv from 'dotenv'
+
 import path from 'path'
+
 import { fileURLToPath } from 'url'
+
 import mongoose from "mongoose"
 import bcrypt from "bcrypt"
 
@@ -28,7 +31,12 @@ const users = [{
         lastName: "salli",
         email: "innas2008@gmail.com",
         password: "Technician123!",
-        role: "Technician"
+        role: "Technician",
+        isAvailable: true,
+        location: {
+            type: "Point",
+            coordinates: [-9.2368, 32.2995]
+        }
     },
     {
         firstName: "ahmed",
@@ -42,7 +50,12 @@ const users = [{
         lastName: "karim",
         email: "youssef@example.com",
         password: "Technician123!",
-        role: "Technician"
+        role: "Technician",
+        isAvailable: true,
+        location: {
+            type: "Point",
+            coordinates: [-9.2390, 32.2975]
+        }
     }
 ]
 
@@ -159,11 +172,21 @@ const seedUsers = async () => {
     for (const user of users) {
         const hashedPassword = await bcrypt.hash(user.password, 10)
 
+        const techDefaults = user.role === "Technician" && user.location ? {
+            isAvailable: user.isAvailable ?? true,
+            location: user.location,
+            locationUpdatedAt: new Date()
+        } : {}
+
         const result = await User.updateOne({
             email: user.email
         }, {
+            ...(Object.keys(techDefaults).length > 0 ? { $set: techDefaults } : {}),
             $setOnInsert: {
-                ...user,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                role: user.role,
                 password: hashedPassword
             }
         }, {
@@ -199,19 +222,38 @@ const HOUR = 60 * 60 * 1000
 
 const interventionsData = [
     { reference: "INT-0401", titre: "Panne compresseur ligne 2", site: "Usine Nord", client: "islam2009@gmail.com", status: "Terminée", technician: "innas2008@gmail.com", daysAgo: 2, resolvedAfterHours: 5 },
-    { reference: "INT-0402", titre: "Fuite hydraulique quai B", site: "Entrepôt Nord", client: "islam2009@gmail.com", status: "En cours", technician: "innas2008@gmail.com", daysAgo: 1 },
-    { reference: "INT-0403", titre: "Contrôle tableau électrique", site: "Atelier Centre", client: "islam2009@gmail.com", status: "Affectée", technician: "youssef@example.com", daysAgo: 4 },
+    {
+        reference: "INT-0402",
+        titre: "Fuite hydraulique quai B",
+        site: "Entrepôt Nord",
+        client: "islam2009@gmail.com",
+        status: "En cours",
+        technician: "innas2008@gmail.com",
+        daysAgo: 1,
+        notes: [
+            "En route vers le quai B. Arrivée estimée dans 15 minutes.",
+            "Fuite identifiée sur le flexible principal, remplacement du raccord en cours."
+        ]
+    },
+    { reference: "INT-0403", titre: "Contrôle tableau électrique", site: "Atelier Centre", client: "islam2009@gmail.com", status: "À prendre en charge", daysAgo: 4 },
     { reference: "INT-0404", titre: "Remplacement capteurs", site: "Atelier Centre", client: "islam2009@gmail.com", status: "À prendre en charge", daysAgo: 6 },
     { reference: "INT-0405", titre: "Maintenance préventive chaudière", site: "Usine Nord", client: "islam2009@gmail.com", status: "Terminée", technician: "youssef@example.com", daysAgo: 18, resolvedAfterHours: 26 },
     { reference: "INT-0406", titre: "Réparation porte sectionnelle", site: "Entrepôt Nord", client: "islam2009@gmail.com", status: "À prendre en charge", daysAgo: 25 },
     { reference: "INT-0407", titre: "Audit éclairage", site: "Atelier Centre", client: "islam2009@gmail.com", status: "Terminée", technician: "innas2008@gmail.com", daysAgo: 60, resolvedAfterHours: 9 },
     { reference: "INT-0408", titre: "Inspection toiture", site: "Usine Nord", client: "islam2009@gmail.com", status: "Terminée", technician: "youssef@example.com", daysAgo: 120, resolvedAfterHours: 48 },
-    { reference: "INT-0409", titre: "Panne climatisation", site: "Usine Centre", client: "ahmed@example.com", status: "Affectée", technician: "innas2008@gmail.com", daysAgo: 3 },
+    { reference: "INT-0409", titre: "Panne climatisation", site: "Usine Centre", client: "ahmed@example.com", status: "À prendre en charge", daysAgo: 3 },
     { reference: "INT-0410", titre: "Révision groupe électrogène", site: "Dépôt Sud", client: "ahmed@example.com", status: "Terminée", technician: "youssef@example.com", daysAgo: 12, resolvedAfterHours: 7 },
     { reference: "INT-0411", titre: "Fuite toiture atelier", site: "Atelier Sud", client: "ahmed@example.com", status: "À prendre en charge", daysAgo: 8 }
 ]
 
 const STATUS_FLOW = ["À prendre en charge", "Affectée", "En cours", "Terminée"]
+
+const HISTORY_NOTES = {
+    "À prendre en charge": "Intervention créée.",
+    "Affectée": "Prise en charge — statut Affectée.",
+    "En cours": "Intervention démarrée — statut En cours.",
+    "Terminée": "Intervention terminée — statut Terminée."
+}
 
 const seedInterventions = async () => {
     const users = await User.find({})
@@ -228,6 +270,7 @@ const seedInterventions = async () => {
 
         const technician = data.technician ? userMap[data.technician] : null
         const createdAt = new Date(Date.now() - data.daysAgo * DAY)
+        const claimedAt = technician ? new Date(createdAt.getTime() + HOUR) : null
         const completedAt = data.status === "Terminée" ?
             new Date(createdAt.getTime() + data.resolvedAfterHours * HOUR) :
             null
@@ -239,7 +282,14 @@ const seedInterventions = async () => {
             changedBy: status === "À prendre en charge" ? client._id : technician?._id,
             changedAt: status === "Terminée" ?
                 completedAt :
-                new Date(createdAt.getTime() + index * HOUR)
+                new Date(createdAt.getTime() + index * HOUR),
+            note: HISTORY_NOTES[status]
+        }))
+
+        const notes = (data.notes ?? []).map((content, idx) => ({
+            content,
+            author: technician?._id ?? client._id,
+            createdAt: new Date(createdAt.getTime() + (2.5 + idx) * HOUR)
         }))
 
         await Intervention.updateOne({
@@ -250,7 +300,11 @@ const seedInterventions = async () => {
                 reference: data.reference,
                 location: site.location,
                 status: data.status,
-                history
+                technician: technician?._id ?? null,
+                claimedAt,
+                completedAt,
+                history,
+                notes
             },
             $setOnInsert: {
                 titre: data.titre,
@@ -258,8 +312,6 @@ const seedInterventions = async () => {
                 site: site._id,
                 client: client._id,
                 secteur: site.secteur,
-                technician: technician?._id ?? null,
-                completedAt,
                 createdAt,
                 updatedAt: completedAt ?? createdAt
             }
