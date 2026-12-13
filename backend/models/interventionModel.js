@@ -46,6 +46,26 @@ const historySchema = new mongoose.Schema({
     }
 }, { _id: false })
 
+const noteSchema = new mongoose.Schema({
+
+    content: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    author: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+})
+
 const interventionSchema = new mongoose.Schema({
 
     reference: {
@@ -125,6 +145,11 @@ const interventionSchema = new mongoose.Schema({
         default: null
     },
 
+    claimedAt: {
+        type: Date,
+        default: null
+    },
+
     completedAt: {
         type: Date,
         default: null
@@ -133,11 +158,18 @@ const interventionSchema = new mongoose.Schema({
     history: {
         type: [historySchema],
         default: []
+    },
+
+    notes: {
+        type: [noteSchema],
+        default: []
     }
 
 }, { timestamps: true })
 
 interventionSchema.index({ client: 1, createdAt: -1 })
+interventionSchema.index({ technician: 1, status: 1, createdAt: -1 })
+interventionSchema.index({ status: 1 })
 interventionSchema.index({ site: 1 })
 interventionSchema.index({ location: '2dsphere' })
 
