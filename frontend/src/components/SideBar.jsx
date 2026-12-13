@@ -6,27 +6,27 @@ import { useAuth } from "../context/authContext"
 export default function SideBar() {
 
 const clientLinks=[{
-        to: '/client/dashboard',
+        to: '/dashboard',
         label: 'Dashboard' },
     {
-        to: '/client/sites',
+        to: '/sites',
         label: 'Sites'
     },
     {
-        to: '/client/interventions',
+        to: '/interventions',
         label: 'Interventions'
     }
 ]
 const technicianLinks = [{
-        to: '/technician/dashboard',
+        to: '/dashboard',
         label: 'Dashboard'
     },
     {
-        to: '/technician/nearby',
+        to: '/nearby',
         label: 'Nearby interventions'
     },
     {
-        to: '/technician/interventions',
+        to: '/interventions',
         label: 'My interventions'
     }
 ]

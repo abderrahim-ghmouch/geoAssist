@@ -210,7 +210,7 @@ export default function Cintervention() {
                                     title="Aucun site disponible"
                                     message="Créez d’abord un site avant de déclarer une intervention."
                                     action={
-                                        <Link to="/client/sites" className="btn">
+                                        <Link to="/sites" className="btn">
                                             Aller aux sites
                                         </Link>
                                     }
