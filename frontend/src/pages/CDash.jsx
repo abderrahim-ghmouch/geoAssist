@@ -116,7 +116,7 @@ export default function ClientDash() {
 
           <RecentInterventions
             interventions={dashboard.recentInterventions}
-            onViewAll={() => navigate('/client/interventions')}
+            onViewAll={() => navigate('/interventions')}
           />
         </div>
       )}

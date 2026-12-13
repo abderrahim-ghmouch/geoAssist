@@ -58,7 +58,10 @@ export const login = async function (req, res, next) {
                 firstName: user.firstName,
                 lastName: user.lastName,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                isAvailable: user.isAvailable,
+                location: user.location ?? null,
+                locationUpdatedAt: user.locationUpdatedAt ?? null
             }
         });
     }

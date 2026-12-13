@@ -43,9 +43,9 @@ export function LoginForm() {
         return
       }
 
-      // Go back to the page that required authentication, if it belongs to this role
+      // Go back to the page that required authentication, or default to /dashboard
       const from = location.state?.from?.pathname
-      navigate(from && from.startsWith(home.split('/').slice(0, 2).join('/')) ? from : home, { replace: true })
+      navigate(from && from !== '/login' ? from : home, { replace: true })
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to sign in. Please try again.'))
     } finally {
