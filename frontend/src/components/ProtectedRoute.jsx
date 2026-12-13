@@ -2,11 +2,11 @@ import { Navigate, Outlet, useLocation } from "react-router-dom"
 
 import { useAuth } from "../context/authContext"
 
-// Home route for each role, used after login and when a role hits a forbidden area.
-// Technician pages are not implemented yet, so only Client has a home for now.
+// Home route for each role, used after login and when a role hits a forbidden area
 // eslint-disable-next-line react-refresh/only-export-components
 export const HOME_BY_ROLE = {
-    Client: '/client/dashboard'
+    Client: '/dashboard',
+    Technician: '/dashboard'
 }
 
 export default function ProtectedRoute({ roles }) {
